@@ -449,6 +449,38 @@ export async function sendDirectMessage(
 }
 
 /**
+ * Send an image as its own direct message. Instagram downloads the file from
+ * imageUrl, so it must be publicly reachable over HTTPS. Like any DM outside a
+ * private reply, it only goes through while the conversation is open.
+ */
+export async function sendDirectImage(
+  auth: MetaAuth,
+  instagramAccountId: string,
+  userId: string,
+  imageUrl: string
+): Promise<{ recipient_id: string; message_id: string }> {
+  const accessToken = tokenOf(auth);
+  const response = await fetch(
+    `${instagramGraphBase(auth)}/${instagramAccountId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        recipient: { id: userId },
+        message: {
+          attachment: { type: "image", payload: { url: imageUrl } },
+        },
+      }),
+    }
+  );
+
+  return handleResponse(response);
+}
+
+/**
  * Send a direct message as a button template with up to 3 web_url buttons —
  * the reveal message plus tappable link buttons (cleaner than inline URLs).
  */

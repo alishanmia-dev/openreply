@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AccountSelect, { type AccountOption } from "@/components/account-select";
 import PostPicker from "@/components/post-picker";
+import ImageAttachments from "@/components/image-attachments";
 import CampaignPreview, { type PreviewTab } from "@/components/campaign-preview";
 import { readCache, writeCache } from "@/lib/client-cache";
 import {
@@ -50,6 +51,8 @@ interface LoadedCampaign {
   followUpEnabled: boolean;
   followUpMessage: string | null;
   followUpDelayMinutes: number | null;
+  dmImageUrls?: string[];
+  followUpImageUrls?: string[];
   publicReplyEnabled: boolean;
   publicReplyMessage: string | null;
   publicReplyMessages: string[];
@@ -184,6 +187,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
   const [followUpEnabled, setFollowUpEnabled] = useState(false);
   const [followUpMessage, setFollowUpMessage] = useState("");
   const [followUpDelayMinutes, setFollowUpDelayMinutes] = useState(0);
+  const [dmImageUrls, setDmImageUrls] = useState<string[]>([]);
+  const [followUpImageUrls, setFollowUpImageUrls] = useState<string[]>([]);
 
   const [previewTab, setPreviewTab] = useState<PreviewTab>("dm");
 
@@ -293,6 +298,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
         setFollowUpEnabled(c.followUpEnabled ?? false);
         setFollowUpMessage(c.followUpMessage ?? "");
         setFollowUpDelayMinutes(c.followUpDelayMinutes ?? 0);
+        setDmImageUrls(c.dmImageUrls ?? []);
+        setFollowUpImageUrls(c.followUpImageUrls ?? []);
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
@@ -433,6 +440,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
       followUpEnabled,
       followUpMessage: followUpEnabled ? followUpMessage.trim() : "",
       followUpDelayMinutes: followUpEnabled ? followUpDelayMinutes : 0,
+      dmImageUrls,
+      followUpImageUrls: followUpEnabled ? followUpImageUrls : [],
       isActive: activeValue,
     };
 
@@ -943,6 +952,15 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
             <p className="text-xs text-muted">
               {"{link}"} {t("inserts the tracked link;")} {"{username}"} {t("personalizes.")}
             </p>
+            <ImageAttachments
+              urls={dmImageUrls}
+              onChange={setDmImageUrls}
+              hint={
+                dmImageUrls.length > 0 && !requireFollow && !openingDmEnabled && !dmTriggerEnabled
+                  ? t("Images go out only after they tap a button, so turn on the opening DM or the follow requirement. Instagram allows one reply to a comment until the person answers.")
+                  : t("Each image is sent as its own DM right after this message.")
+              }
+            />
           </div>
           <div className="mt-3 rounded-lg border border-border p-3">
             <div className="flex items-center justify-between">
@@ -988,6 +1006,11 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
                     : t("Sent right after they tap through.")}
                   {" {username}"} {t("personalizes it. Max 24 hours, to stay inside Instagram's messaging window.")}
                 </p>
+                <ImageAttachments
+                  urls={followUpImageUrls}
+                  onChange={setFollowUpImageUrls}
+                  hint={t("Images are sent right after the follow-up message.")}
+                />
               </div>
             )}
           </div>
@@ -1026,6 +1049,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
             followUpEnabled={followUpEnabled}
             followUpMessage={followUpMessage}
             followUpDelayMinutes={followUpDelayMinutes}
+            dmImageUrls={dmImageUrls}
+            followUpImageUrls={followUpEnabled ? followUpImageUrls : []}
           />
         </div>
       </div>
