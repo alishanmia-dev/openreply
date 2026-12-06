@@ -956,8 +956,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
               urls={dmImageUrls}
               onChange={setDmImageUrls}
               hint={
-                dmImageUrls.length > 0 && !requireFollow && !openingDmEnabled && !dmTriggerEnabled
-                  ? t("Images go out only after they tap a button, so turn on the opening DM or the follow requirement. Instagram allows one reply to a comment until the person answers.")
+                dmImageUrls.length > 0 && !openingDmEnabled
+                  ? t("Images go out only after they tap a button. Turn on the opening DM so everyone gets one, including people who already follow you. Instagram allows one reply to a comment until the person answers.")
                   : t("Each image is sent as its own DM right after this message.")
               }
             />
