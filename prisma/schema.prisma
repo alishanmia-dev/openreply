@@ -213,6 +213,8 @@ model Automation {
   requireFollow           Boolean @default(false)
   followPromptMessage     String?
   followPromptButtonLabel String?
+  // Ask non-followers to follow and comment again, instead of a button tap.
+  followGateRecomment     Boolean  @default(false)
   followUpEnabled Boolean @default(false)
   followUpMessage String?
   // Minutes to wait after the link is delivered before sending the follow-up.

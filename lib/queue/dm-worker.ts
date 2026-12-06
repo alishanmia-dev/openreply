@@ -775,8 +775,10 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
         context: accessToken,
         recipientId: commenterId,
       });
+      // Asking for a new comment cannot re-verify on a tap, so it fails open:
+      // only a confirmed non-follower is asked, never someone we cannot check.
       sendFollowPrompt =
-        accessToken.provider === "ZERNIO"
+        accessToken.provider === "ZERNIO" || automation.followGateRecomment
           ? alreadyFollows === false
           : alreadyFollows !== true;
     }
@@ -811,6 +813,23 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           // The ":open" marker tells a tap here apart from the follow prompt's
           // own "I'm following" button, which sends the same prefix.
           payload: `${automation.requireFollow ? "followcheck" : "reveal"}:${automation.id}:open`,
+          postId: mediaId,
+        });
+      } else if (sendFollowPrompt && automation.followGateRecomment) {
+        // No button: a tap never reaches the webhook for accounts without a
+        // role on the app until App Review. Ask them to follow and comment
+        // again; the new comment is checked afresh and gets the reveal.
+        const promptText = renderMessageWithoutLink({
+          message:
+            automation.followPromptMessage ||
+            "Follow me first, then comment again and I'll send it over 💛",
+          commenterName,
+        });
+        await sendPrivateReply({
+          context: accessToken,
+          instagramAccountId: automation.instagramAccount.instagramId,
+          commentId: commentId,
+          message: promptText,
           postId: mediaId,
         });
       } else if (sendFollowPrompt) {
