@@ -420,6 +420,59 @@ export async function sendPrivateReplyWithLinkButton(
 }
 
 /**
+ * Send a private reply to a comment as a generic template: one card per image,
+ * each with the message as its title and the campaign's link buttons. This is
+ * the only way to put an image in the single private reply Instagram allows,
+ * so it works for commenters even when button taps never reach the webhook.
+ */
+export async function sendPrivateReplyWithImageCards(
+  auth: MetaAuth,
+  instagramAccountId: string,
+  commentId: string,
+  text: string,
+  imageUrls: string[],
+  buttons: LinkButton[]
+): Promise<{ recipient_id: string; message_id: string }> {
+  const accessToken = tokenOf(auth);
+  // Card title and subtitle are each capped at 80 characters by Meta.
+  const title = text.slice(0, 80);
+  const subtitle = text.slice(80, 160) || undefined;
+  const webButtons = toWebUrlButtons(buttons);
+  const elements = imageUrls.slice(0, 10).map((imageUrl) => ({
+    title,
+    ...(subtitle ? { subtitle } : {}),
+    image_url: imageUrl,
+    ...(webButtons.length > 0
+      ? {
+          default_action: { type: "web_url", url: webButtons[0].url },
+          buttons: webButtons,
+        }
+      : {}),
+  }));
+  const response = await fetch(
+    `${instagramGraphBase(auth)}/${instagramAccountId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        recipient: { comment_id: commentId },
+        message: {
+          attachment: {
+            type: "template",
+            payload: { template_type: "generic", elements },
+          },
+        },
+      }),
+    }
+  );
+
+  return handleResponse(response);
+}
+
+/**
  * Send a plain-text direct message to a user by their Instagram-scoped ID.
  * Used to deliver the reveal message after a button postback.
  */

@@ -195,6 +195,38 @@ export async function sendPrivateReplyWithLinkButton({
   });
 }
 
+/**
+ * Send the comment's private reply as image cards with link buttons. Only the
+ * direct Meta connection supports it; Zernio returns null so the caller falls
+ * back to the plain link reply.
+ */
+export async function sendPrivateReplyWithImageCards({
+  context,
+  instagramAccountId,
+  commentId,
+  text,
+  imageUrls,
+  buttons,
+}: {
+  context: InstagramContext;
+  instagramAccountId: string;
+  commentId: string;
+  text: string;
+  imageUrls: string[];
+  buttons: meta.LinkButton[];
+}) {
+  if (context.provider === "META")
+    return meta.sendPrivateReplyWithImageCards(
+      context,
+      instagramAccountId,
+      commentId,
+      text,
+      imageUrls,
+      buttons
+    );
+  return null;
+}
+
 export async function sendDirectMessage({
   context,
   instagramAccountId,

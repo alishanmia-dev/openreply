@@ -33,6 +33,7 @@ import {
   sendDirectMessageWithLinkButton,
   sendPrivateReply,
   sendPrivateReplyWithButton,
+  sendPrivateReplyWithImageCards,
   sendPrivateReplyWithLinkButton,
 } from "@/lib/instagram/provider";
 import {
@@ -148,6 +149,16 @@ function isThreadRefusal(error: unknown): boolean {
 
 const ACCOUNT_BLOCK_HOLD_MESSAGE =
   "Instagram is refusing new conversations from this account (an account-wide block, not this commenter); DM held until it lifts";
+
+// An image card the API refuses (a bad image URL, an unsupported template in a
+// private reply) is safe to retry as the plain link reply: the refused send did
+// not use up the comment's one private reply.
+function isImageCardRejection(error: unknown): boolean {
+  if (isTemplateRejection(error)) return true;
+  return error instanceof MetaApiError && error.code === 100 &&
+    /image|element|attachment|url|template/i.test(error.message) &&
+    !NON_TEMPLATE_REJECTIONS.some((pattern) => pattern.test(error.message));
+}
 
 function isTemplateRejection(error: unknown): boolean {
   if (
@@ -831,7 +842,29 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           hashRecipientId(commenterId)
         );
 
-        try {
+        let sentAsCards = false;
+        const cardImages = automation.dmImageUrls ?? [];
+        if (cardImages.length > 0) {
+          try {
+            sentAsCards =
+              (await sendPrivateReplyWithImageCards({
+                context: accessToken,
+                instagramAccountId: automation.instagramAccount.instagramId,
+                commentId: commentId,
+                text: bodyText,
+                imageUrls: cardImages,
+                buttons: buttons,
+              })) !== null;
+          } catch (cardError) {
+            if (!isImageCardRejection(cardError)) throw cardError;
+            console.log(
+              "[DM Worker] Image cards rejected, sending the link reply without images:",
+              formatError(cardError)
+            );
+          }
+        }
+
+        if (!sentAsCards) try {
           await sendPrivateReplyWithLinkButton({
             context: accessToken,
             instagramAccountId: automation.instagramAccount.instagramId,
