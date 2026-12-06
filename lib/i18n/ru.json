@@ -162,7 +162,7 @@
   "Hide key": "Скрыть ключ",
   "Image must be under 4 MB": "Изображение должно быть меньше 4 МБ",
   "Images are sent right after the follow-up message.": "Изображения отправляются сразу после следующего сообщения.",
-  "Images go out only after they tap a button. Turn on the opening DM so everyone gets one, including people who already follow you. Instagram allows one reply to a comment until the person answers.": "Изображения отправляются только после нажатия кнопки. Включите приветственное сообщение, чтобы кнопку получили все, включая тех, кто уже подписан. Instagram разрешает один ответ на комментарий, пока человек не ответит.",
+  "Images go out with the first DM as picture cards that carry your link button. Each card shows the first 80 characters of the message, so put the key words first.": "Изображения отправляются в первом сообщении как карточки с вашей кнопкой-ссылкой. Карточка показывает первые 80 символов сообщения, поэтому начните с главного.",
   "Import": "Импорт",
   "Import campaigns": "Импорт кампаний",
   "Importing {current} of {total}.": "Импортируем {current} из {total}.",

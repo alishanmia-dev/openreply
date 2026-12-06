@@ -479,5 +479,5 @@
   "Upload failed. Try again.": "上傳失敗，請再試一次。",
   "Each image is sent as its own DM right after this message.": "每張圖片會在這則訊息之後，各自以一封私訊送出。",
   "Images are sent right after the follow-up message.": "圖片會在後續訊息之後立刻送出。",
-  "Images go out only after they tap a button. Turn on the opening DM so everyone gets one, including people who already follow you. Instagram allows one reply to a comment until the person answers.": "圖片要在對方按下按鈕後才能送出。請打開「開場白私信」，這樣每個人（包括已經追蹤你的人）都會先收到按鈕。Instagram 在對方回覆前，只允許對一則留言回覆一次。"
+  "Images go out with the first DM as picture cards that carry your link button. Each card shows the first 80 characters of the message, so put the key words first.": "圖片會做成「圖卡」，和連結按鈕一起在第一則私訊送出。圖卡只顯示訊息的前 80 個字，重點請寫在最前面。"
 }

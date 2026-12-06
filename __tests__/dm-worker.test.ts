@@ -4,6 +4,7 @@ const {
   mockPrisma,
   mockSendPrivateReply,
   mockSendPrivateReplyWithLinkButton,
+  mockSendPrivateReplyWithImageCards,
   mockSendPrivateReplyWithButton,
   mockGetUserFollowStatus,
   mockSendDirectMessageWithButton,
@@ -45,6 +46,7 @@ const {
   },
   mockSendPrivateReply: vi.fn(),
   mockSendPrivateReplyWithLinkButton: vi.fn(),
+  mockSendPrivateReplyWithImageCards: vi.fn(),
   mockSendPrivateReplyWithButton: vi.fn(),
   mockGetUserFollowStatus: vi.fn(),
   mockSendDirectMessageWithButton: vi.fn(),
@@ -70,6 +72,7 @@ vi.mock("@/lib/db/client", () => ({
 vi.mock("@/lib/meta/client", () => ({
   sendPrivateReply: mockSendPrivateReply,
   sendPrivateReplyWithLinkButton: mockSendPrivateReplyWithLinkButton,
+  sendPrivateReplyWithImageCards: mockSendPrivateReplyWithImageCards,
   sendPrivateReplyWithButton: mockSendPrivateReplyWithButton,
   getUserFollowStatus: mockGetUserFollowStatus,
   sendDirectMessageWithButton: mockSendDirectMessageWithButton,
@@ -622,6 +625,56 @@ describe("DM Worker — Full Pipeline", () => {
         { title: "Book a call", url: `http://localhost:3000/r/def456?r=${token}` },
       ]
     );
+  });
+
+  it("sends the link reply as image cards when the campaign has DM images", async () => {
+    mockSendPrivateReplyWithImageCards.mockResolvedValue({ recipient_id: "r", message_id: "m" });
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        dmMessage: "Here is the note: {link}",
+        linkButtonLabel: "Open note",
+        dmImageUrls: ["https://example.com/api/media/a.jpg"],
+        trackedLinks: [
+          { slug: "abc123", label: "Note", destinationUrl: "https://example.com" },
+        ],
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    const token = hashRecipientId(mockJobData.commenterId);
+    expect(mockSendPrivateReplyWithImageCards).toHaveBeenCalledWith(
+      META_AUTH,
+      "ig_456",
+      "comment_555",
+      "Here is the note:",
+      ["https://example.com/api/media/a.jpg"],
+      [{ title: "Open note", url: `http://localhost:3000/r/abc123?r=${token}` }]
+    );
+    expect(mockSendPrivateReplyWithLinkButton).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the plain link reply when Meta refuses the image cards", async () => {
+    const { MetaApiError } = await import("@/lib/meta/client");
+    mockSendPrivateReplyWithImageCards.mockRejectedValue(
+      new MetaApiError(100, undefined, undefined, "Invalid image_url in element")
+    );
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        dmMessage: "Here is the note: {link}",
+        dmImageUrls: ["https://example.com/api/media/a.jpg"],
+        trackedLinks: [
+          { slug: "abc123", label: "Note", destinationUrl: "https://example.com" },
+        ],
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockSendPrivateReplyWithImageCards).toHaveBeenCalledTimes(1);
+    expect(mockSendPrivateReplyWithLinkButton).toHaveBeenCalledTimes(1);
   });
 
   it("should send a follow-gate prompt when a non-follower comments", async () => {

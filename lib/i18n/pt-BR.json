@@ -162,7 +162,7 @@
   "Hide key": "Ocultar chave",
   "Image must be under 4 MB": "A imagem deve ter menos de 4 MB",
   "Images are sent right after the follow-up message.": "As imagens são enviadas logo após a mensagem de acompanhamento.",
-  "Images go out only after they tap a button. Turn on the opening DM so everyone gets one, including people who already follow you. Instagram allows one reply to a comment until the person answers.": "As imagens só são enviadas depois que a pessoa toca em um botão. Ative a DM de abertura para que todos o recebam, inclusive quem já segue você. O Instagram permite uma resposta por comentário até a pessoa responder.",
+  "Images go out with the first DM as picture cards that carry your link button. Each card shows the first 80 characters of the message, so put the key words first.": "As imagens vão na primeira DM como cartões com o seu botão de link. Cada cartão mostra os primeiros 80 caracteres da mensagem, então coloque o principal no início.",
   "Import": "Importar",
   "Import campaigns": "Importar campanhas",
   "Importing {current} of {total}.": "Importando {current} de {total}.",
