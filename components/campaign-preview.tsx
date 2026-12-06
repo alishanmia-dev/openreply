@@ -43,6 +43,8 @@ interface CampaignPreviewProps {
   followUpEnabled: boolean;
   followUpMessage: string;
   followUpDelayMinutes?: number;
+  dmImageUrls?: string[];
+  followUpImageUrls?: string[];
 }
 
 const SAMPLE_USER = "username";
@@ -326,6 +328,8 @@ function DmScreen({
   followUpEnabled,
   followUpMessage,
   followUpDelayMinutes = 0,
+  dmImageUrls = [],
+  followUpImageUrls = [],
   linkUrl,
   inboundMessage,
 }: {
@@ -346,6 +350,8 @@ function DmScreen({
   followUpEnabled: boolean;
   followUpMessage: string;
   followUpDelayMinutes?: number;
+  dmImageUrls?: string[];
+  followUpImageUrls?: string[];
   // Present on the keyword-trigger thread: the DM the user sends to start it.
   inboundMessage?: string;
 }) {
@@ -446,6 +452,12 @@ function DmScreen({
             </div>
           );
         })()}
+        {dmImageUrls.map((url) => (
+          <div key={url} className="flex items-end gap-2">
+            <Avatar url={avatarUrl} size={24} />
+            <img src={url} alt="" className="max-h-48 max-w-[60%] rounded-2xl object-cover" />
+          </div>
+        ))}
         {followUpEnabled && (
           <>
             {followUpDelayMinutes > 0 && (
@@ -463,6 +475,12 @@ function DmScreen({
                 </p>
               </div>
             </div>
+            {followUpImageUrls.map((url) => (
+              <div key={url} className="flex items-end gap-2">
+                <Avatar url={avatarUrl} size={24} />
+                <img src={url} alt="" className="max-h-48 max-w-[60%] rounded-2xl object-cover" />
+              </div>
+            ))}
           </>
         )}
       </div>
@@ -534,6 +552,8 @@ export default function CampaignPreview(props: CampaignPreviewProps) {
             followUpEnabled={props.followUpEnabled}
             followUpMessage={props.followUpMessage}
             followUpDelayMinutes={props.followUpDelayMinutes}
+            dmImageUrls={props.dmImageUrls}
+            followUpImageUrls={props.followUpImageUrls}
             linkUrl={props.linkUrl}
           />
         )}
@@ -556,6 +576,8 @@ export default function CampaignPreview(props: CampaignPreviewProps) {
             followUpEnabled={props.followUpEnabled}
             followUpMessage={props.followUpMessage}
             followUpDelayMinutes={props.followUpDelayMinutes}
+            dmImageUrls={props.dmImageUrls}
+            followUpImageUrls={props.followUpImageUrls}
             linkUrl={props.linkUrl}
             inboundMessage={props.sampleComment}
           />

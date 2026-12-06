@@ -468,5 +468,16 @@
   "{name} Campaign Report": "{name} 活動報表",
   "{type} post": "{type} 貼文",
   "”": "」",
-  "← Campaigns": "← 返回活動列表"
+  "← Campaigns": "← 返回活動列表",
+  "+ Add An Image": "+ 新增圖片",
+  "Uploading…": "上傳中…",
+  "Remove image": "移除圖片",
+  "Move earlier": "往前移",
+  "Move later": "往後移",
+  "Use a JPG, PNG or GIF image": "請使用 JPG、PNG 或 GIF 圖片",
+  "Image must be under 4 MB": "圖片需小於 4 MB",
+  "Upload failed. Try again.": "上傳失敗，請再試一次。",
+  "Each image is sent as its own DM right after this message.": "每張圖片會在這則訊息之後，各自以一封私訊送出。",
+  "Images are sent right after the follow-up message.": "圖片會在後續訊息之後立刻送出。",
+  "Images go out only after they tap a button, so turn on the opening DM or the follow requirement. Instagram allows one reply to a comment until the person answers.": "圖片要在對方按下按鈕後才能送出，請開啟「開場白私信」或「首先需要滿足以下要求」。Instagram 在對方回覆前，只允許對一則留言回覆一次。"
 }

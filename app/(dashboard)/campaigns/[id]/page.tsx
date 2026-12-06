@@ -35,6 +35,8 @@ interface Campaign {
   followUpEnabled: boolean;
   followUpMessage: string | null;
   followUpDelayMinutes: number | null;
+  dmImageUrls?: string[];
+  followUpImageUrls?: string[];
   publicReplyEnabled: boolean;
   publicReplyMessage: string | null;
   publicReplyMessages: string[];
@@ -373,6 +375,10 @@ export default function CampaignDetailPage() {
             followUpEnabled={campaign.followUpEnabled ?? false}
             followUpMessage={campaign.followUpMessage ?? ""}
             followUpDelayMinutes={campaign.followUpDelayMinutes ?? 0}
+            dmImageUrls={campaign.dmImageUrls ?? []}
+            followUpImageUrls={
+              campaign.followUpEnabled ? campaign.followUpImageUrls ?? [] : []
+            }
           />
           </div>
         )}

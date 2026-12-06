@@ -218,6 +218,12 @@ model Automation {
   // Minutes to wait after the link is delivered before sending the follow-up.
   // 0 sends it right away.
   followUpDelayMinutes Int @default(0)
+  // Images sent as separate DMs right after the link DM, in order. Only sent
+  // when the conversation is open (after a button tap or an inbound DM),
+  // because Instagram allows one private reply until the person answers.
+  dmImageUrls       String[] @default([])
+  // Images sent right after the follow-up message, in order.
+  followUpImageUrls String[] @default([])
   publicReplyEnabled Boolean @default(false)
   publicReplyMessage String?
   publicReplyMessages String[] @default([])
@@ -444,4 +450,17 @@ model ZernioConnection {
 model PostbackDelivery {
   id String @id
   createdAt DateTime @default(now())
+}
+
+/// An image uploaded from the campaign builder, served publicly at
+/// /api/media/<id> so Instagram can fetch it as a DM attachment.
+model MediaAsset {
+  id          String   @id @default(cuid())
+  workspaceId String
+  mimeType    String
+  size        Int
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId])
 }

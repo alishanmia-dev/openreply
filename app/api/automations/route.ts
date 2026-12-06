@@ -49,6 +49,13 @@ const createAutomationSchema = z
     // Minutes to wait before the follow-up. Capped at 24h so it stays inside
     // Instagram's messaging window.
     followUpDelayMinutes: z.number().int().min(0).max(1440).optional().default(0),
+    // Images sent as their own DMs after the link / after the follow-up.
+    dmImageUrls: z.array(z.string().url().max(500)).max(3).optional().default([]),
+    followUpImageUrls: z
+      .array(z.string().url().max(500))
+      .max(3)
+      .optional()
+      .default([]),
     publicReplyEnabled: z.boolean().optional().default(false),
     publicReplyMessage: z.string().max(1000).optional().nullable(),
     publicReplyMessages: z
@@ -111,6 +118,8 @@ const updateAutomationSchema = z.object({
   followUpEnabled: z.boolean().optional(),
   followUpMessage: z.string().max(1000).optional().nullable(),
   followUpDelayMinutes: z.number().int().min(0).max(1440).optional(),
+  dmImageUrls: z.array(z.string().url().max(500)).max(3).optional(),
+  followUpImageUrls: z.array(z.string().url().max(500)).max(3).optional(),
   publicReplyEnabled: z.boolean().optional(),
   publicReplyMessage: z.string().max(1000).optional().nullable(),
   publicReplyMessages: z.array(z.string().max(1000)).max(10).optional(),
@@ -407,6 +416,10 @@ export async function POST(request: NextRequest) {
       followUpDelayMinutes: parsed.data.followUpEnabled
         ? parsed.data.followUpDelayMinutes
         : 0,
+      dmImageUrls: parsed.data.dmImageUrls,
+      followUpImageUrls: parsed.data.followUpEnabled
+        ? parsed.data.followUpImageUrls
+        : [],
       publicReplyEnabled: parsed.data.publicReplyEnabled,
       publicReplyMessages: parsed.data.publicReplyEnabled
         ? publicReplyList
@@ -523,6 +536,7 @@ export async function PATCH(request: NextRequest) {
   if (automationData.followUpEnabled === false) {
     automationData.followUpMessage = null;
     automationData.followUpDelayMinutes = 0;
+    automationData.followUpImageUrls = [];
   }
   // Any-post / next-reel campaigns carry no specific post.
   if (automationData.matchAnyPost === true || automationData.pendingNextReel === true) {

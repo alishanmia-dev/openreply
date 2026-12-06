@@ -27,6 +27,7 @@ import {
   getUserFollowStatus,
   resolveRecipientName,
   sendCommentReply,
+  sendDirectImage,
   sendDirectMessage,
   sendDirectMessageWithButton,
   sendDirectMessageWithLinkButton,
@@ -298,6 +299,49 @@ async function sendRevealDirectMessage({
   }
 }
 
+
+/**
+ * Send a campaign's images as separate DMs, in order. Best-effort: the text
+ * already went out, so a failed image is logged and never fails the job (a
+ * retry would resend the link).
+ */
+async function sendImagesBestEffort({
+  context,
+  instagramAccountId,
+  userId,
+  imageUrls,
+  label,
+}: {
+  context: InstagramContext;
+  instagramAccountId: string;
+  userId: string;
+  imageUrls: string[] | null | undefined;
+  label: string;
+}): Promise<void> {
+  for (const imageUrl of (imageUrls ?? []).filter(Boolean)) {
+    try {
+      await sendDirectImage({ context, instagramAccountId, userId, imageUrl });
+    } catch (error) {
+      console.log(
+        `[DM Worker] Failed to send ${label} image:`,
+        formatError(error)
+      );
+    }
+  }
+}
+
+/** A follow-up goes out when it has a message, images, or both. */
+function hasFollowUp(automation: {
+  followUpEnabled: boolean;
+  followUpMessage: string | null;
+  followUpImageUrls?: string[] | null;
+}): boolean {
+  return (
+    automation.followUpEnabled &&
+    (Boolean(automation.followUpMessage?.trim()) ||
+      (automation.followUpImageUrls ?? []).some(Boolean))
+  );
+}
 
 function connectionScope(data: DmQueueJob) {
   return data.accountConnectionId ? { instagramAccountId: data.accountConnectionId } : {};
@@ -1303,11 +1347,18 @@ async function processPostback(job: Job<ProcessPostbackJob>): Promise<void> {
       );
       return;
     }
+    await sendImagesBestEffort({
+      context: accessToken,
+      instagramAccountId: automation.instagramAccount.instagramId,
+      userId,
+      imageUrls: automation.dmImageUrls,
+      label: "link",
+    });
     // Optional appreciation follow-up: once the link has been delivered, send a
     // short thank-you. It is scheduled as its own delayed job so it can go out
     // some minutes later (followUpDelayMinutes) rather than immediately. The
     // deterministic job id dedupes repeat button taps to one follow-up per user.
-    if (automation.followUpEnabled && automation.followUpMessage?.trim()) {
+    if (hasFollowUp(automation)) {
       const delayMs =
         Math.max(0, automation.followUpDelayMinutes ?? 0) * 60_000;
       await getDMQueue().add(
@@ -1411,8 +1462,7 @@ async function processFollowUp(job: Job<ProcessFollowUpJob>): Promise<void> {
 
   if (
     !automation ||
-    !automation.followUpEnabled ||
-    !automation.followUpMessage?.trim() ||
+    !hasFollowUp(automation) ||
     automation.instagramAccount.instagramId !== instagramAccountId ||
     !hasInstagramCredentials(automation.instagramAccount)
   ) {
@@ -1429,22 +1479,34 @@ async function processFollowUp(job: Job<ProcessFollowUpJob>): Promise<void> {
     return;
   }
 
-  try {
-    await sendDirectMessage({
-      context: accessToken,
-      instagramAccountId: automation.instagramAccount.instagramId,
-      userId: userId,
-      message: renderMessageWithoutLink({
-        message: automation.followUpMessage,
-        commenterName: commenterName ?? null,
-      }),
-    });
-  } catch (error) {
-    console.log(
-      "[DM Worker] Failed to send follow-up message:",
-      formatError(error)
-    );
+  if (automation.followUpMessage?.trim()) {
+    try {
+      await sendDirectMessage({
+        context: accessToken,
+        instagramAccountId: automation.instagramAccount.instagramId,
+        userId: userId,
+        message: renderMessageWithoutLink({
+          message: automation.followUpMessage,
+          commenterName: commenterName ?? null,
+        }),
+      });
+    } catch (error) {
+      console.log(
+        "[DM Worker] Failed to send follow-up message:",
+        formatError(error)
+      );
+      // The window is likely closed; images would be refused too.
+      return;
+    }
   }
+
+  await sendImagesBestEffort({
+    context: accessToken,
+    instagramAccountId: automation.instagramAccount.instagramId,
+    userId,
+    imageUrls: automation.followUpImageUrls,
+    label: "follow-up",
+  });
 }
 
 /**
@@ -1639,11 +1701,18 @@ async function processMessage(job: Job<ProcessMessageJob>): Promise<void> {
           commenterName: commenterName,
           context: "message trigger",
         });
+        await sendImagesBestEffort({
+          context: accessToken,
+          instagramAccountId: automation.instagramAccount.instagramId,
+          userId: senderId,
+          imageUrls: automation.dmImageUrls,
+          label: "link",
+        });
 
         // The link has been delivered, so the appreciation follow-up applies
         // here exactly as it does after a button tap. Not scheduled behind the
         // follow prompt — no link went out yet in that branch.
-        if (automation.followUpEnabled && automation.followUpMessage?.trim()) {
+        if (hasFollowUp(automation)) {
           await getDMQueue().add(
             FOLLOWUP_JOB_NAME,
             {
