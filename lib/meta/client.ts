@@ -434,9 +434,22 @@ export async function sendPrivateReplyWithImageCards(
   buttons: LinkButton[]
 ): Promise<{ recipient_id: string; message_id: string }> {
   const accessToken = tokenOf(auth);
-  // Card title and subtitle are each capped at 80 characters by Meta.
-  const title = text.slice(0, 80);
-  const subtitle = text.slice(80, 160) || undefined;
+  // Card title and subtitle are each capped at 80 characters by Meta. Break
+  // the title at a line or sentence end when one falls late enough, so the
+  // subtitle does not start mid-sentence.
+  const clean = text.trim();
+  let cut = Math.min(clean.length, 80);
+  if (clean.length > 80) {
+    const head = clean.slice(0, 80);
+    const lineBreak = head.lastIndexOf("\n");
+    const sentenceEnd = Math.max(
+      ...["。", "！", "!", "？", "?", "～", "."].map((p) => head.lastIndexOf(p) + 1)
+    );
+    if (lineBreak >= 20) cut = lineBreak;
+    else if (sentenceEnd >= 20) cut = sentenceEnd;
+  }
+  const title = clean.slice(0, cut).trim();
+  const subtitle = clean.slice(cut).trim().slice(0, 80) || undefined;
   const webButtons = toWebUrlButtons(buttons);
   const elements = imageUrls.slice(0, 10).map((imageUrl) => ({
     title,

@@ -655,6 +655,30 @@ describe("DM Worker — Full Pipeline", () => {
     expect(mockSendPrivateReplyWithLinkButton).not.toHaveBeenCalled();
   });
 
+  it("sends image cards with no button when the campaign has images but no link", async () => {
+    mockSendPrivateReplyWithImageCards.mockResolvedValue({ recipient_id: "r", message_id: "m" });
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        dmMessage: "Here are the notes",
+        dmImageUrls: ["https://example.com/api/media/a.jpg", "https://example.com/api/media/b.jpg"],
+        trackedLinks: [],
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockSendPrivateReplyWithImageCards).toHaveBeenCalledWith(
+      META_AUTH,
+      "ig_456",
+      "comment_555",
+      "Here are the notes",
+      ["https://example.com/api/media/a.jpg", "https://example.com/api/media/b.jpg"],
+      []
+    );
+    expect(mockSendPrivateReply).not.toHaveBeenCalled();
+  });
+
   it("falls back to the plain link reply when Meta refuses the image cards", async () => {
     const { MetaApiError } = await import("@/lib/meta/client");
     mockSendPrivateReplyWithImageCards.mockRejectedValue(

@@ -909,7 +909,30 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           trackedLinks: automation.trackedLinks,
           recipientToken: hashRecipientId(commenterId),
         });
-        await sendPrivateReply({
+        // Images with no link: the cards carry the message and the pictures
+        // with no button, so the images still arrive in the one reply.
+        let sentAsCards = false;
+        const cardImages = automation.dmImageUrls ?? [];
+        if (cardImages.length > 0) {
+          try {
+            sentAsCards =
+              (await sendPrivateReplyWithImageCards({
+                context: accessToken,
+                instagramAccountId: automation.instagramAccount.instagramId,
+                commentId: commentId,
+                text: dmMessage,
+                imageUrls: cardImages,
+                buttons: [],
+              })) !== null;
+          } catch (cardError) {
+            if (!isImageCardRejection(cardError)) throw cardError;
+            console.log(
+              "[DM Worker] Image cards rejected, sending the text reply without images:",
+              formatError(cardError)
+            );
+          }
+        }
+        if (!sentAsCards) await sendPrivateReply({
           context: accessToken,
           instagramAccountId: automation.instagramAccount.instagramId,
           commentId: commentId,
