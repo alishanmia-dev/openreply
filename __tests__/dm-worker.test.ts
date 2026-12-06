@@ -736,6 +736,51 @@ describe("DM Worker — Full Pipeline", () => {
     expect(mockSendPrivateReply).not.toHaveBeenCalled();
   });
 
+  it("asks a non-follower to comment again, with no button, when the campaign uses re-comment", async () => {
+    mockGetUserFollowStatus.mockResolvedValue(false);
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        requireFollow: true,
+        followGateRecomment: true,
+        followPromptMessage: "Follow me, then comment again",
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockSendPrivateReplyWithButton).not.toHaveBeenCalled();
+    expect(mockSendPrivateReply).toHaveBeenCalledWith(
+      META_AUTH,
+      "ig_456",
+      "comment_555",
+      "Follow me, then comment again"
+    );
+  });
+
+  it("sends the reveal when re-comment can't check the follow", async () => {
+    mockGetUserFollowStatus.mockResolvedValue(null);
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        requireFollow: true,
+        followGateRecomment: true,
+        followPromptMessage: "Follow me, then comment again",
+        dmMessage: "Here you go",
+        trackedLinks: [],
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockSendPrivateReply).toHaveBeenCalledWith(
+      META_AUTH,
+      "ig_456",
+      "comment_555",
+      "Here you go"
+    );
+  });
+
   it("should skip the prompt and send the link when the commenter already follows", async () => {
     mockGetUserFollowStatus.mockResolvedValue(true); // already following
     mockPrisma.automation.findMany.mockResolvedValue([

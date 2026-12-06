@@ -479,5 +479,8 @@
   "Upload failed. Try again.": "上傳失敗，請再試一次。",
   "Each image is sent as its own DM right after this message.": "每張圖片會在這則訊息之後，各自以一封私訊送出。",
   "Images are sent right after the follow-up message.": "圖片會在後續訊息之後立刻送出。",
-  "Images go out with the first DM as picture cards that carry your link button. Each card shows the first 80 characters of the message, so put the key words first.": "圖片會做成「圖卡」，和連結按鈕一起在第一則私訊送出。圖卡只顯示訊息的前 80 個字，重點請寫在最前面。"
+  "Images go out with the first DM as picture cards that carry your link button. Each card shows the first 80 characters of the message, so put the key words first.": "圖片會做成「圖卡」，和連結按鈕一起在第一則私訊送出。圖卡只顯示訊息的前 80 個字，重點請寫在最前面。",
+  "No button: ask them to follow and comment again": "不用按鈕：請對方追蹤後再留言一次",
+  "Follow me first, then comment again and I'll send it over 💛": "請先追蹤我，追蹤後再留言一次，我就把筆記傳給你 💛",
+  "Followers get the DM right away. Anyone else gets this message instead; once they follow and comment again, the new comment gets the DM. If we can't check, we send the DM anyway.": "已追蹤的人會直接收到私訊。沒追蹤的人會先收到這則訊息；他們追蹤後再留言一次，就會收到私訊。如果查不到追蹤狀態，仍會傳送私訊。"
 }

@@ -25,7 +25,7 @@ export async function getCampaign(context: ServiceContext, id: string) {
       ...summarySelect, wholeWordMatch: true, dmTriggerEnabled: true,
       openingDmEnabled: true, openingDmMessage: true, openingDmButtonLabel: true,
       linkButtonLabel: true, requireFollow: true, followPromptMessage: true,
-      followPromptButtonLabel: true, followUpEnabled: true, followUpMessage: true,
+      followPromptButtonLabel: true, followGateRecomment: true, followUpEnabled: true, followUpMessage: true,
       followUpDelayMinutes: true, publicReplyEnabled: true, publicReplyMessage: true,
       publicReplyMessages: true, dmImageUrls: true, followUpImageUrls: true,
       trackedLinks: {
