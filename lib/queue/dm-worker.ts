@@ -982,6 +982,34 @@ async function processComment(job: Job<ProcessCommentJob>): Promise<void> {
           formatError(recordError)
         )
       );
+      // The reveal went straight to the comment (no opening DM, no follow
+      // prompt): schedule the follow-up here, since no button tap will. It
+      // only arrives if the commenter has replied to the DM by then, because
+      // Instagram allows one private reply until the person answers; a refused
+      // follow-up is logged and dropped by processFollowUp.
+      if (!useOpeningDm && !sendFollowPrompt && hasFollowUp(automation)) {
+        await getDMQueue()
+          .add(
+            FOLLOWUP_JOB_NAME,
+            {
+              instagramAccountId: automation.instagramAccount.instagramId,
+              accountConnectionId: automation.instagramAccountId,
+              userId: commenterId,
+              automationId: automation.id,
+              commenterName,
+            },
+            {
+              delay: Math.max(0, automation.followUpDelayMinutes ?? 0) * 60_000,
+              jobId: `followup_${automation.id}_${commenterId}`,
+            },
+          )
+          .catch((queueError) =>
+            console.error(
+              "[DM Worker] Failed to schedule the follow-up:",
+              formatError(queueError)
+            )
+          );
+      }
     } catch (error) {
       const sendError = classifySendError(error);
       // Retain reservations if the provider may have delivered the message.

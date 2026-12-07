@@ -758,6 +758,47 @@ describe("DM Worker — Full Pipeline", () => {
     );
   });
 
+  it("schedules the follow-up after a reveal sent straight to the comment", async () => {
+    mockQueueAdd.mockResolvedValue({});
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        dmMessage: "Here you go",
+        trackedLinks: [],
+        followUpEnabled: true,
+        followUpMessage: "Are you trying to lose weight?",
+        followUpDelayMinutes: 3,
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockQueueAdd).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ userId: mockJobData.commenterId }),
+      expect.objectContaining({ delay: 180_000 })
+    );
+  });
+
+  it("does not schedule the follow-up when the commenter only got the follow prompt", async () => {
+    mockGetUserFollowStatus.mockResolvedValue(false);
+    mockPrisma.automation.findMany.mockResolvedValue([
+      {
+        ...mockAutomation,
+        requireFollow: true,
+        followGateRecomment: true,
+        followPromptMessage: "Follow me, then comment again",
+        followUpEnabled: true,
+        followUpMessage: "Are you trying to lose weight?",
+        followUpDelayMinutes: 3,
+      },
+    ]);
+
+    await getProcessor()(createMockJob());
+
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
   it("sends the reveal when re-comment can't check the follow", async () => {
     mockGetUserFollowStatus.mockResolvedValue(null);
     mockPrisma.automation.findMany.mockResolvedValue([
